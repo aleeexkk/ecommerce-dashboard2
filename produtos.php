@@ -34,11 +34,24 @@ if (isset($_GET['editar'])) {
     $produto_editando = $stmt->fetch();
 }
 
+// Verifica se veio um pedido de exclusão pela URL
+$mensagem = null;
+if (isset($_GET['excluir'])) {
+    $id = $_GET['excluir'];
+    $stmt = $pdo->prepare("DELETE FROM produto WHERE id_produto = ?");
+    $stmt->execute([$id]);
+    $mensagem = "Produto excluído com sucesso!";
+}
+
 $stmt = $pdo->query("SELECT * FROM produto");
 $produtos = $stmt->fetchAll();
 ?>
 
 <h1>Produtos</h1>
+
+<?php if ($mensagem): ?>
+    <div class="alert alert-success"><?= $mensagem ?></div>
+<?php endif; ?>
 
 <h2><?= $produto_editando ? 'Editar produto' : 'Cadastrar novo produto' ?></h2>
 <form method="POST" action="produtos.php" class="row g-3 mb-4">
@@ -91,6 +104,7 @@ $produtos = $stmt->fetchAll();
             <td><?= $produto['estoque'] ?></td>
             <td>
                 <a href="produtos.php?editar=<?= $produto['id_produto'] ?>" class="btn btn-sm btn-warning">Editar</a>
+                <a href="produtos.php?excluir=<?= $produto['id_produto'] ?>" class="btn btn-sm btn-danger" onclick="return confirm('Tem certeza que deseja excluir este produto?')">Excluir</a>
             </td>
         </tr>
         <?php endforeach; ?>
