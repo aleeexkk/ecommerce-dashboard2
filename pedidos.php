@@ -30,6 +30,15 @@ if (isset($_GET['editar'])) {
     $pedido_editando = $stmt->fetch();
 }
 
+// Verifica se veio um pedido de exclusão pela URL
+$mensagem = null;
+if (isset($_GET['excluir'])) {
+    $id = $_GET['excluir'];
+    $stmt = $pdo->prepare("DELETE FROM pedido WHERE id_pedido = ?");
+    $stmt->execute([$id]);
+    $mensagem = "Pedido excluído com sucesso!";
+}
+
 // Busca todos os clientes, pra popular o dropdown do formulário
 $stmt = $pdo->query("SELECT id_pessoa, nome FROM pessoa ORDER BY nome");
 $clientes = $stmt->fetchAll();
@@ -45,6 +54,10 @@ $pedidos = $stmt->fetchAll();
 ?>
 
 <h1>Pedidos</h1>
+
+<?php if ($mensagem): ?>
+    <div class="alert alert-success"><?= $mensagem ?></div>
+<?php endif; ?>
 
 <h2><?= $pedido_editando ? 'Editar pedido' : 'Novo pedido' ?></h2>
 <form method="POST" action="pedidos.php" class="row g-3 mb-4">
@@ -74,6 +87,7 @@ $pedidos = $stmt->fetchAll();
         <tr>
             <th>Cliente</th>
             <th>Data</th>
+            <th>Ações</th>
         </tr>
     </thead>
     <tbody>
@@ -81,6 +95,11 @@ $pedidos = $stmt->fetchAll();
         <tr>
             <td><?= $pedido['nome_cliente'] ?></td>
             <td><?= date('d/m/Y H:i', strtotime($pedido['data_pedido'])) ?></td>
+            <td>
+                <a href="itens_pedido.php?id_pedido=<?= $pedido['id_pedido'] ?>" class="btn btn-sm btn-info">Ver itens</a>
+                <a href="pedidos.php?editar=<?= $pedido['id_pedido'] ?>" class="btn btn-sm btn-warning">Editar</a>
+                <a href="pedidos.php?excluir=<?= $pedido['id_pedido'] ?>" class="btn btn-sm btn-danger" onclick="return confirm('Tem certeza que deseja excluir este pedido?')">Excluir</a>
+            </td>
         </tr>
         <?php endforeach; ?>
     </tbody>
