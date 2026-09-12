@@ -1,0 +1,7 @@
+# Dependências do Node/TypeScript — reinstala com "npm install", não precisa
+# ficar salvo no Git (são milhares de arquivos que não são "seu código")
+node_modules/
+
+# Arquivos de sistema operacional
+Thumbs.db
+.DS_Store
