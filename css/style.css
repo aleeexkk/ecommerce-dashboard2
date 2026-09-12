@@ -1,0 +1,928 @@
+/* =====================================================================
+   TECH LOJA — TEMA "CIRCUITO NOTURNO"
+   Paleta escura com roxo elétrico + ciano como cores de destaque, no lugar
+   do tema claro anterior. Os NOMES das variáveis continuam os mesmos de
+   antes (pra não ter que mexer no resto do CSS), só os VALORES mudaram —
+   por isso "--ink" agora é um tom claro (texto de destaque em fundo
+   escuro), e não mais um azul escuro.
+   ===================================================================== */
+:root {
+    --bg: #0B0F1A;          /* fundo da página: quase preto, levemente azulado */
+    --surface: #141A2C;     /* fundo de cards/tabelas/modais */
+    --surface-alt: #1C2438; /* fundo de inputs, chips e áreas "elevadas" */
+    --deep: #05060B;        /* tom mais escuro ainda, usado na navbar/rodapé */
+    --border: #29314A;      /* bordas discretas em fundo escuro */
+    --ink: #F3F5FC;         /* texto de destaque (títulos), quase branco */
+    --text: #C7CEDD;        /* texto normal */
+    --text-muted: #8A93AC;  /* texto secundário/legendas */
+
+    --accent: #7C5CFF;      /* roxo elétrico: cor principal da marca */
+    --accent-2: #22D3EE;    /* ciano: cor de apoio, usada em gradientes/glow */
+    --accent-hover: #9276FF;/* roxo mais claro, pro hover */
+    --gradient-accent: linear-gradient(135deg, var(--accent) 0%, var(--accent-2) 100%);
+
+    --success: #34D399;
+    --danger: #FB7185;
+    --warning: #FBBF24;
+    --info: #38BDF8;
+}
+
+/* ===== BASE ===== */
+body {
+    font-family: 'Inter', sans-serif;
+    background-color: var(--bg);
+    color: var(--text);
+}
+
+/* Fonte de destaque (mais geométrica) só pra títulos e números grandes —
+   dá uma cara mais "produto de tecnologia" sem perder legibilidade no corpo do texto */
+h1, h2, h3, h4, h5, h6,
+.navbar-brand, .pd-title, .pd-price {
+    font-family: 'Space Grotesk', 'Inter', sans-serif;
+    color: var(--ink);
+    font-weight: 700;
+}
+
+/* Links genéricos (sem classe própria) usam o roxo da marca em vez do azul
+   padrão do navegador; links com classe específica (nav, cards, etc.)
+   continuam mandando por serem mais específicos */
+a {
+    color: var(--accent);
+}
+a:hover {
+    color: var(--accent-hover);
+}
+
+.text-muted {
+    color: var(--text-muted) !important;
+}
+
+/* Barra de rolagem combinando com o tema (Chrome/Edge/Brave) */
+::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+}
+::-webkit-scrollbar-track {
+    background: var(--bg);
+}
+::-webkit-scrollbar-thumb {
+    background: var(--border);
+    border-radius: 6px;
+}
+::-webkit-scrollbar-thumb:hover {
+    background: var(--accent);
+}
+
+::selection {
+    background-color: var(--accent);
+    color: #FFFFFF;
+}
+
+/* ===== NAVBAR ===== */
+.site-navbar {
+    background: linear-gradient(135deg, #171033 0%, var(--deep) 100%);
+    border-bottom: 1px solid rgba(124, 92, 255, 0.35);
+    box-shadow: 0 2px 24px rgba(124, 92, 255, 0.12), 0 2px 10px rgba(0, 0, 0, 0.45);
+    padding-top: 0.85rem;
+    padding-bottom: 0.85rem;
+}
+.site-navbar .navbar-brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 1.3rem;
+    letter-spacing: 0.5px;
+    /* Texto em gradiente roxo -> ciano, um dos toques de destaque do novo tema */
+    background: var(--gradient-accent);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+.site-navbar .navbar-brand svg {
+    color: var(--accent-2); /* o ícone fica sólido, só o texto ganha o gradiente */
+    flex-shrink: 0;
+}
+.site-navbar .nav-divider {
+    width: 1px;
+    height: 22px;
+    background-color: rgba(255, 255, 255, 0.15);
+    margin: 0 6px;
+}
+.site-navbar .nav-link {
+    color: #B9C0D6;
+    padding: 6px 14px !important;
+    border-radius: 20px;
+    border-bottom: 2px solid transparent; /* reserva o espaço, evita "pulo" quando fica active */
+    transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+.site-navbar .nav-link:hover {
+    color: #FFFFFF;
+    background-color: rgba(124, 92, 255, 0.15);
+}
+.site-navbar .nav-link.active {
+    color: var(--accent-2);
+    font-weight: 600;
+    border-bottom-color: var(--accent-2);
+}
+.site-navbar .nav-link-sair {
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    margin-left: 8px;
+}
+.site-navbar .nav-link-sair:hover {
+    border-color: var(--accent-2);
+    background-color: transparent;
+    color: var(--accent-2);
+}
+
+/* ===== CARDS ===== */
+.card {
+    background-color: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+    /* O Bootstrap define uma cor de texto escura própria dentro de .card (pensada
+       pro tema claro padrão dele) — sem isso aqui, qualquer texto solto (sem
+       classe própria) dentro de um card, tipo os <li> do estoque crítico, ficava
+       quase invisível em cima do fundo escuro. */
+    color: var(--text);
+}
+
+/* ===== RANKING DE PRODUTOS (barras do dashboard) =====
+   Uma cor só (o accent da marca) pra todas as barras — como é uma única
+   métrica (quantidade vendida) e não categorias diferentes, não faz sentido
+   colorir cada barra de um jeito; quem diferencia cada linha é o nome do
+   produto, escrito ao lado. */
+.rank-list {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+.rank-row {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+.rank-pos {
+    flex: 0 0 24px;
+    font-weight: 700;
+    color: var(--text-muted);
+    font-size: 0.85rem;
+}
+.rank-body {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+.rank-label-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-bottom: 5px;
+    font-size: 0.85rem;
+}
+.rank-name {
+    color: var(--text);
+    font-weight: 600;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.rank-value {
+    color: var(--text-muted);
+    flex: 0 0 auto;
+}
+.rank-track {
+    height: 8px;
+    border-radius: 6px;
+    background-color: var(--surface-alt);
+    overflow: hidden;
+}
+.rank-fill {
+    height: 100%;
+    border-radius: 6px;
+    background-color: var(--accent);
+}
+
+/* Modificador pra cards de indicador (dashboard): borda de destaque só à esquerda */
+.card-stat {
+    border-left: 3px solid var(--accent);
+}
+.card-stat .card-text {
+    background: var(--gradient-accent);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    font-weight: 700;
+}
+
+/* ===== TABELAS ===== */
+.table {
+    --bs-table-bg: transparent;
+    --bs-table-striped-bg: rgba(255, 255, 255, 0.03);
+    --bs-table-color: var(--text);
+    --bs-table-striped-color: var(--text);
+    --bs-table-border-color: var(--border);
+    background-color: var(--surface);
+}
+.table th {
+    color: var(--text-muted);
+    font-weight: 600;
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    border-bottom: 2px solid var(--border);
+}
+.table td {
+    border-color: var(--border);
+    vertical-align: middle;
+}
+
+/* ===== BOTÕES =====
+   Cada variante do Bootstrap ganha uma versão "translúcida" combinando com
+   o fundo escuro, no lugar das cores padrão (que ficavam destoando muito). */
+.btn-primary {
+    background-color: var(--accent);
+    border-color: var(--accent);
+    color: #FFFFFF;
+    font-weight: 600;
+    box-shadow: 0 2px 12px rgba(124, 92, 255, 0.3);
+}
+.btn-primary:hover {
+    background-color: var(--accent-hover);
+    border-color: var(--accent-hover);
+    box-shadow: 0 4px 18px rgba(124, 92, 255, 0.45);
+}
+.btn-primary:disabled {
+    background-color: var(--surface-alt);
+    border-color: var(--border);
+    color: var(--text-muted);
+    box-shadow: none;
+}
+
+.btn-secondary {
+    background-color: var(--surface-alt);
+    border-color: var(--border);
+    color: var(--text);
+}
+.btn-secondary:hover {
+    background-color: var(--border);
+    border-color: var(--border);
+    color: var(--ink);
+}
+
+.btn-warning {
+    background-color: rgba(251, 191, 36, 0.15);
+    border-color: rgba(251, 191, 36, 0.4);
+    color: var(--warning);
+    font-weight: 600;
+}
+.btn-warning:hover {
+    background-color: var(--warning);
+    border-color: var(--warning);
+    color: #1A1200;
+}
+
+.btn-danger {
+    background-color: rgba(251, 113, 133, 0.15);
+    border-color: rgba(251, 113, 133, 0.4);
+    color: var(--danger);
+    font-weight: 600;
+}
+.btn-danger:hover {
+    background-color: var(--danger);
+    border-color: var(--danger);
+    color: #2A0008;
+}
+
+.btn-info {
+    background-color: rgba(56, 189, 248, 0.15);
+    border-color: rgba(56, 189, 248, 0.4);
+    color: var(--info);
+    font-weight: 600;
+}
+.btn-info:hover {
+    background-color: var(--info);
+    border-color: var(--info);
+    color: #001923;
+}
+
+/* O "x" de fechar do Bootstrap é escuro por padrão — inverte pra ficar visível em fundo escuro */
+.btn-close {
+    filter: invert(1) grayscale(1) brightness(1.8);
+}
+
+/* Hover suave nos botões (deixa a interação mais viva em todo o site) */
+.btn {
+    transition: transform 0.1s ease, box-shadow 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+}
+.btn:hover {
+    transform: translateY(-1px);
+}
+
+/* ===== FORMULÁRIOS ===== */
+.form-control, .form-select {
+    background-color: var(--surface-alt);
+    border: 1px solid var(--border);
+    color: var(--text);
+}
+.form-control::placeholder {
+    color: var(--text-muted);
+    opacity: 1;
+}
+.form-control:focus, .form-select:focus {
+    background-color: var(--surface-alt);
+    border-color: var(--accent);
+    color: var(--text);
+    box-shadow: 0 0 0 0.2rem rgba(124, 92, 255, 0.2);
+}
+.form-select {
+    /* seta do select em tom claro, senão fica invisível no fundo escuro */
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%238A93AC' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M2 5l6 6 6-6'/%3e%3c/svg%3e");
+}
+.form-label {
+    color: var(--text-muted);
+    font-weight: 600;
+    font-size: 0.85rem;
+}
+
+/* ===== ALERTAS ===== */
+.alert-success {
+    background-color: rgba(52, 211, 153, 0.12);
+    border-color: rgba(52, 211, 153, 0.35);
+    color: var(--success);
+}
+.alert-danger {
+    background-color: rgba(251, 113, 133, 0.12);
+    border-color: rgba(251, 113, 133, 0.35);
+    color: var(--danger);
+}
+
+/* ===== CARDS DE PRODUTO (catálogo e destaques da home) ===== */
+.product-card {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    transition: box-shadow 0.2s ease, transform 0.2s ease, border-color 0.2s ease;
+}
+.product-card:hover {
+    box-shadow: 0 12px 32px rgba(124, 92, 255, 0.22);
+    transform: translateY(-4px);
+    border-color: rgba(124, 92, 255, 0.4);
+}
+.product-card__imagem {
+    width: 100%;
+    height: 180px;
+    object-fit: cover; /* corta a imagem mantendo proporção, sem distorcer */
+    border-radius: 10px 10px 0 0;
+    background-color: var(--surface-alt); /* cor de fundo quando não tem foto */
+}
+.product-card__body {
+    padding: 1rem;
+    display: flex;
+    flex-direction: column;
+    flex-grow: 1; /* empurra o botão pro final do card, mesmo com textos de tamanhos diferentes */
+}
+.product-card__categoria {
+    display: inline-block;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--accent-2);
+    background-color: rgba(34, 211, 238, 0.12);
+    padding: 2px 10px;
+    border-radius: 20px;
+    margin-bottom: 8px;
+    width: fit-content;
+}
+.product-card__preco {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--ink);
+    margin-top: auto; /* gruda o preço perto do fim, antes do botão */
+}
+
+/* ===== HOME: NÚMEROS RÁPIDOS DA LOJA ===== */
+.home-stats-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.5rem;
+    background-color: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1.25rem 1.5rem;
+}
+.home-stat {
+    display: flex;
+    flex-direction: column;
+    min-width: 140px;
+}
+.home-stat__numero {
+    font-family: 'Space Grotesk', 'Inter', sans-serif;
+    font-size: 1.8rem;
+    font-weight: 700;
+    background: var(--gradient-accent);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+.home-stat__label {
+    color: var(--text-muted);
+    font-size: 0.85rem;
+}
+
+/* ===== HOME: SELOS "POR QUE COMPRAR NA TECH LOJA" ===== */
+.home-badges {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 1.25rem;
+}
+.home-badge {
+    display: flex;
+    gap: 0.9rem;
+    align-items: flex-start;
+    background-color: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1.1rem;
+}
+.home-badge strong {
+    color: var(--ink);
+    display: block;
+    margin-bottom: 2px;
+}
+.home-badge p {
+    font-size: 0.85rem;
+}
+.home-badge__icone {
+    flex: 0 0 auto;
+    width: 42px;
+    height: 42px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background-color: rgba(124, 92, 255, 0.14);
+    color: var(--accent-2);
+}
+
+/* ===== HOME: SOBRE + CONTATO (área do cliente) ===== */
+.home-info-section {
+    background-color: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1.75rem;
+    margin-bottom: 2rem;
+}
+.home-contact-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+.home-contact-list li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--text);
+}
+.home-contact-list svg {
+    color: var(--accent-2);
+    flex-shrink: 0;
+}
+
+/* ===== CATÁLOGO: FILTROS NA LATERAL ===== */
+.catalog-layout {
+    display: flex;
+    gap: 2rem;
+    align-items: flex-start;
+    flex-wrap: wrap;
+}
+.catalog-sidebar {
+    flex: 0 0 260px;
+    max-width: 100%;
+}
+.catalog-sidebar .card {
+    position: sticky;
+    top: 1rem;
+}
+.catalog-sidebar-title {
+    color: var(--ink);
+    margin-bottom: 1rem;
+}
+.catalog-filter-options {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    max-height: 220px;
+    overflow-y: auto;
+    padding-right: 4px;
+}
+.catalog-filter-option {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.9rem;
+    color: var(--text);
+    cursor: pointer;
+}
+.catalog-filter-option input {
+    accent-color: var(--accent); /* pinta o radio nativo do navegador na cor da marca */
+}
+.catalog-main {
+    flex: 1 1 480px;
+    min-width: 0;
+}
+.catalog-result-count {
+    color: var(--text-muted);
+    font-size: 0.9rem;
+    margin-bottom: 1rem;
+}
+@media (max-width: 767px) {
+    .catalog-sidebar {
+        flex: 1 1 100%;
+    }
+    .catalog-sidebar .card {
+        position: static;
+    }
+}
+
+/* ===== PILLS DE CATEGORIA (atalhos clicáveis na home) ===== */
+.category-pill {
+    display: inline-block;
+    padding: 6px 16px;
+    border-radius: 20px;
+    background-color: var(--surface-alt);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-decoration: none;
+    transition: all 0.15s ease;
+}
+.category-pill:hover {
+    border-color: var(--accent);
+    color: var(--accent-2);
+    background-color: rgba(124, 92, 255, 0.1);
+}
+
+/* ===== MODAIS DE CADASTRO/EDIÇÃO (produtos e pedidos) ===== */
+.modal-content {
+    background-color: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    color: var(--text); /* mesmo motivo do .card acima */
+}
+.modal-header, .modal-footer {
+    border-color: var(--border);
+}
+.modal-title {
+    color: var(--ink);
+    font-weight: 700;
+}
+
+/* ===== CARD DE LOGIN/CADASTRO ===== */
+.auth-card {
+    max-width: 400px;
+    background-color: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 2rem;
+    margin-top: 3rem;
+    box-shadow: 0 20px 60px rgba(124, 92, 255, 0.12);
+}
+
+/* ===== RODAPÉ ===== */
+.site-footer {
+    color: var(--text-muted);
+    border-top: 1px solid var(--border);
+}
+
+/* ===== TOTAL DE PEDIDO EM DESTAQUE ===== */
+.pedido-total {
+    color: var(--accent-2);
+}
+
+/* ===== LINK NEUTRO PRO PRODUTO (nome/imagem clicáveis, sem virar link roxo sublinhado) ===== */
+.produto-link {
+    color: inherit;
+    text-decoration: none;
+    display: block;
+}
+.produto-link:hover {
+    color: var(--accent-2);
+}
+
+/* ===== VISITANTE: PREÇO BLOQUEADO =====
+   Quem não tem login de cliente pode navegar o site inteiro, mas o preço
+   fica borrado e sem poder selecionar o texto — no lugar dele, um link
+   convida a entrar/criar conta pra desbloquear. */
+.price-blur {
+    filter: blur(7px);
+    user-select: none;
+    pointer-events: none;
+}
+.guest-price-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--accent-2);
+    text-decoration: none;
+    margin-top: 4px;
+}
+.guest-price-cta:hover {
+    color: var(--accent);
+}
+.pd-price.price-blur {
+    /* o preço da tela de produto é bem maior, precisa de mais blur pra
+       esconder de fato os números */
+    filter: blur(11px);
+}
+
+/* ===== ESTADO VAZIO (nenhum produto/pedido encontrado) ===== */
+.empty-state {
+    text-align: center;
+    padding: 3rem 1rem;
+    color: var(--text-muted);
+    border: 1px dashed var(--border);
+    border-radius: 10px;
+}
+
+/* =====================================================================
+   TELA DE DETALHES DO PRODUTO
+   Usa Flexbox (em vez do row/col do Bootstrap) com flex-basis pra garantir
+   que a foto e as informações fiquem lado a lado, empilhando sozinho em
+   telas estreitas — sem depender de media query pra isso.
+   ===================================================================== */
+.pd-wrap {
+    max-width: 1100px;
+    margin: 0 auto;
+}
+
+.pd-breadcrumb {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    margin-bottom: 1.5rem;
+}
+.pd-breadcrumb a {
+    color: var(--text-muted);
+    text-decoration: none;
+}
+.pd-breadcrumb a:hover {
+    color: var(--accent-2);
+}
+
+.pd-grid {
+    display: flex;
+    flex-wrap: wrap; /* quando não cabe lado a lado, empilha sozinho */
+    gap: 2.5rem;
+    align-items: flex-start;
+}
+
+.pd-gallery {
+    flex: 1 1 380px;
+    max-width: 460px;
+    border-radius: 14px;
+    overflow: hidden; /* garante que a imagem nunca vaze da borda arredondada */
+    background-color: var(--surface);
+    border: 1px solid var(--border);
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+}
+.pd-gallery img {
+    width: 100%;
+    height: 420px;
+    object-fit: cover;
+    display: block; /* remove o espaço fantasma que <img> tem por padrão (inline) */
+}
+.pd-no-image {
+    height: 420px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-muted);
+    background-color: var(--surface-alt);
+}
+
+.pd-info {
+    flex: 2 1 380px;
+    min-width: 0; /* trava de segurança: impede que texto longo estique a coluna */
+}
+
+/* Nome do produto e botão de comprar lado a lado (estilo marketplace) */
+.pd-header-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 1rem;
+    flex-wrap: wrap;
+    margin-top: 0.6rem;
+}
+.pd-title {
+    font-size: 1.85rem;
+    margin: 0;
+    line-height: 1.25;
+    flex: 1 1 220px;
+}
+.pd-quick-buy {
+    display: flex;
+    gap: 0.6rem;
+    align-items: center;
+    flex: 0 0 auto;
+}
+.pd-quick-buy input {
+    width: 72px;
+}
+
+.pd-rating-summary {
+    font-size: 0.9rem;
+    color: var(--text-muted);
+    margin: 0.6rem 0;
+}
+.pd-rating-summary .stars {
+    color: var(--warning);
+    letter-spacing: 1px;
+}
+
+.pd-price {
+    font-size: 2.2rem;
+    margin: 0.5rem 0 0.75rem;
+    background: var(--gradient-accent);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+.pd-price-symbol {
+    font-size: 1.1rem;
+    font-weight: 600;
+}
+
+.pd-stock-badge {
+    display: inline-flex;
+    align-items: center;
+    font-size: 0.8rem;
+    font-weight: 600;
+    padding: 4px 14px;
+    border-radius: 20px;
+}
+.pd-stock-badge.in-stock {
+    background-color: rgba(52, 211, 153, 0.14);
+    color: var(--success);
+}
+.pd-stock-badge.low-stock {
+    background-color: rgba(251, 191, 36, 0.14);
+    color: var(--warning);
+}
+.pd-stock-badge.out-stock {
+    background-color: rgba(251, 113, 133, 0.14);
+    color: var(--danger);
+}
+
+.pd-divider {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 1.75rem 0;
+}
+
+.pd-description h6 {
+    color: var(--ink);
+    margin-bottom: 0.75rem;
+}
+.pd-description p {
+    color: var(--text);
+    line-height: 1.7;
+    margin-bottom: 0.75rem;
+}
+
+/* "Rótulo: valor" (Processador: Intel Core Ultra 9...) vira uma mini tabela
+   de especificações em vez de texto corrido — muito mais fácil de escanear */
+.pd-spec-list {
+    margin: 0.5rem 0 1rem;
+}
+.pd-spec-row {
+    display: grid;
+    grid-template-columns: minmax(140px, 34%) 1fr;
+    gap: 0.5rem 1.5rem;
+    padding: 0.6rem 0;
+    border-bottom: 1px solid var(--border);
+}
+.pd-spec-row:last-child {
+    border-bottom: none;
+}
+.pd-spec-row dt {
+    color: var(--text-muted);
+    font-weight: 600;
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    margin: 0;
+}
+.pd-spec-row dd {
+    margin: 0;
+    color: var(--text);
+}
+
+.pd-admin-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 1.75rem;
+}
+
+/* Botões de gestão com a identidade do site, um pouco mais em destaque que
+   os botões pequenos das tabelas (essa área é o "hero" da página) */
+.btn-pd-editar {
+    background-color: transparent;
+    border: 1.5px solid var(--accent);
+    color: var(--accent-2);
+    font-weight: 600;
+}
+.btn-pd-editar:hover {
+    background-color: var(--accent);
+    color: #FFFFFF;
+}
+.btn-pd-excluir {
+    background-color: transparent;
+    border: 1.5px solid var(--danger);
+    color: var(--danger);
+    font-weight: 600;
+}
+.btn-pd-excluir:hover {
+    background-color: var(--danger);
+    color: #FFFFFF;
+}
+
+/* ===== AVALIAÇÕES DO PRODUTO ===== */
+.pd-reviews-title {
+    color: var(--ink);
+    margin-bottom: 1rem;
+}
+.pd-review-form {
+    background-color: var(--surface-alt);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1.25rem;
+    margin-bottom: 1.5rem;
+    max-width: 520px;
+}
+.pd-review-form textarea {
+    resize: vertical;
+}
+
+/* Seletor de estrelas clicável (1 a 5), só com CSS: os radios ficam ocultos,
+   os inputs vêm em ordem invertida (5..1) e o CSS pinta a estrela clicada
+   e todas as que vêm depois dela no HTML (ou seja, visualmente antes dela) */
+.pd-star-input {
+    display: flex;
+    flex-direction: row-reverse;
+    justify-content: flex-end;
+    gap: 4px;
+    margin-bottom: 0.75rem;
+}
+.pd-star-input input {
+    display: none;
+}
+.pd-star-input label {
+    font-size: 1.7rem;
+    color: var(--border);
+    cursor: pointer;
+    transition: color 0.15s ease;
+}
+.pd-star-input input:checked ~ label,
+.pd-star-input label:hover,
+.pd-star-input label:hover ~ label {
+    color: var(--warning);
+}
+
+.pd-review {
+    padding: 1rem 0;
+    border-bottom: 1px solid var(--border);
+}
+.pd-review:last-child {
+    border-bottom: none;
+}
+.pd-review-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 1rem;
+}
+.pd-review-nome {
+    font-weight: 600;
+    color: var(--ink);
+}
+.pd-review-data {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    white-space: nowrap;
+}
+.pd-review-stars {
+    color: var(--warning);
+    letter-spacing: 2px;
+    margin: 2px 0 6px;
+}
+.pd-review-texto {
+    color: var(--text);
+    line-height: 1.6;
+    margin: 0;
+}

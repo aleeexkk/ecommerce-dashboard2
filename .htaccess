@@ -1,0 +1,5 @@
+# Impede o Apache de mostrar a listagem de arquivos quando alguém acessa uma
+# pasta sem arquivo (ex: /ecommerce-dashboard/admin/) em vez de listar tudo
+# que tem dentro. Não afeta nenhuma página do site — todas são acessadas pelo
+# nome do arquivo, não pela pasta.
+Options -Indexes
